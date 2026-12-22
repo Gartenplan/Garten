@@ -184,6 +184,10 @@
           <button onclick="exportKalender()" class="w-full sm:w-auto px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-800 text-white text-xs font-semibold">📅 Säe-Termine in meinen Kalender (12 Monate)</button>
           <div id="heute-folgesaaten" class="space-y-1.5 text-xs"></div>
         </div>
+        <div id="heute-samen-karte" class="hidden bg-white rounded-xl p-4 shadow-sm border border-yellow-300 space-y-2.5">
+          <h3 class="font-bold text-sm text-[#1e4633]">🌾 Samen ernten diesen Monat</h3>
+          <div id="heute-samen" class="space-y-1.5 text-xs"></div>
+        </div>
         <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 space-y-2.5">
           <h3 class="font-bold text-sm text-[#1e4633]">🐌 Schnecken im Blick</h3>
           <div id="heute-schnecken" class="space-y-1.5 text-xs"></div>
@@ -742,7 +746,7 @@
                   gut: ['bohne','zwiebel','kapuzinerkresse','ringelblume'], schlecht: ['kartoffel','gurke','zucchini'] },
       salat:    { name: 'Salat (Kopf-, Pflück-, Eichblatt)', familie: 'Korbblütler', zehrer: 'schwach', schnecken: true,
                   gut: ['moehre','radieschen','erdbeere','kohlrabi','kohl','tomate','gurke','zwiebel','dill','bohne','erbse','spinat','lauch','fenchel','mangold','rotebete'], schlecht: ['petersilie','sellerie'] },
-      asiasalat:{ name: 'Asia-Salat / Senfkohl', familie: 'Kreuzblütler', zehrer: 'mittel', schnecken: true,
+      asiasalat:{ name: 'Asia-Salat / Senfkohl', familie: 'Kreuzblütler', zehrer: 'mittel', schnecken: false,
                   gut: ['salat','spinat'], schlecht: [] },
       feldsalat:{ name: 'Feldsalat', familie: 'Geißblattgewächse', zehrer: 'schwach', schnecken: false,
                   gut: ['zwiebel','erdbeere','radieschen','kohlrabi','lauch'], schlecht: [] },
@@ -750,7 +754,7 @@
                   gut: [], schlecht: [] },
       spinat:   { name: 'Spinat', familie: 'Fuchsschwanzgewächse', zehrer: 'mittel', schnecken: true,
                   gut: ['kohl','kohlrabi','tomate','radieschen','erdbeere','kartoffel','bohne','erbse','salat'], schlecht: ['rotebete','mangold'] },
-      mangold:  { name: 'Mangold', familie: 'Fuchsschwanzgewächse', zehrer: 'mittel', schnecken: true,
+      mangold:  { name: 'Mangold', familie: 'Fuchsschwanzgewächse', zehrer: 'mittel', schnecken: false,
                   gut: ['bohne','kohl','kohlrabi','moehre','radieschen','salat'], schlecht: ['spinat','rotebete'] },
       rotebete: { name: 'Rote Bete', familie: 'Fuchsschwanzgewächse', zehrer: 'mittel', schnecken: true,
                   gut: ['zwiebel','knoblauch','kohlrabi','kohl','salat','bohne','dill'], schlecht: ['spinat','mangold'] },
@@ -760,15 +764,15 @@
                   gut: ['kohl','kohlrabi','lauch','tomate','bohne','gurke'], schlecht: ['salat','kartoffel'] },
       fenchel:  { name: 'Fenchel', familie: 'Doldenblütler', zehrer: 'mittel', schnecken: false,
                   gut: ['salat','gurke'], schlecht: ['tomate','bohne','paprika'] },
-      dill:     { name: 'Dill', familie: 'Doldenblütler', zehrer: 'schwach', schnecken: true,
+      dill:     { name: 'Dill', familie: 'Doldenblütler', zehrer: 'schwach', schnecken: false,
                   gut: ['gurke','salat','kohl','kohlrabi','zwiebel','rotebete','erbse'], schlecht: [] },
       petersilie:{ name: 'Petersilie', familie: 'Doldenblütler', zehrer: 'schwach', schnecken: false,
                   gut: ['tomate','zwiebel','radieschen','paprika'], schlecht: ['salat'] },
       radieschen:{ name: 'Radieschen / Rettich', familie: 'Kreuzblütler', zehrer: 'schwach', schnecken: false,
                   gut: ['salat','moehre','spinat','tomate','bohne','erbse','mangold','kapuzinerkresse','feldsalat','petersilie'], schlecht: ['gurke'] },
-      kohlrabi: { name: 'Kohlrabi', familie: 'Kreuzblütler', zehrer: 'mittel', schnecken: true,
+      kohlrabi: { name: 'Kohlrabi', familie: 'Kreuzblütler', zehrer: 'mittel', schnecken: false,
                   gut: ['salat','spinat','sellerie','bohne','erbse','rotebete','lauch','dill','kartoffel','mangold','gurke','feldsalat'], schlecht: ['zwiebel','knoblauch','erdbeere'] },
-      kohl:     { name: 'Kohl (Kopf-, Grünkohl, Brokkoli …)', familie: 'Kreuzblütler', zehrer: 'stark', schnecken: true,
+      kohl:     { name: 'Kohl (Kopf-, Grünkohl, Brokkoli …)', familie: 'Kreuzblütler', zehrer: 'stark', schnecken: false,
                   gut: ['sellerie','salat','spinat','tomate','bohne','erbse','lauch','dill','kartoffel','rotebete','mangold','gurke'], schlecht: ['zwiebel','knoblauch','erdbeere'] },
       zwiebel:  { name: 'Zwiebel', familie: 'Lauchgewächse', zehrer: 'schwach', schnecken: false,
                   gut: ['moehre','rotebete','salat','erdbeere','tomate','gurke','dill','feldsalat','zucchini','kuerbis','paprika','petersilie'], schlecht: ['bohne','erbse','kohl','kohlrabi'] },
@@ -776,7 +780,7 @@
                   gut: ['erdbeere','tomate','moehre','rotebete','gurke'], schlecht: ['bohne','erbse','kohl','kohlrabi'] },
       lauch:    { name: 'Lauch / Porree', familie: 'Lauchgewächse', zehrer: 'stark', schnecken: false,
                   gut: ['moehre','sellerie','salat','tomate','erdbeere','kohl','kohlrabi','feldsalat'], schlecht: ['bohne','erbse'] },
-      erbse:    { name: 'Erbse / Zuckererbse', familie: 'Hülsenfrüchtler', zehrer: 'schwach', schnecken: true,
+      erbse:    { name: 'Erbse / Zuckererbse', familie: 'Hülsenfrüchtler', zehrer: 'schwach', schnecken: false,
                   gut: ['moehre','radieschen','salat','gurke','kohl','kohlrabi','zucchini','dill','spinat'], schlecht: ['bohne','tomate','zwiebel','knoblauch','lauch','paprika'] },
       bohne:    { name: 'Bohne (Busch-, Stangenbohne)', familie: 'Hülsenfrüchtler', zehrer: 'schwach', schnecken: true,
                   gut: ['bohnenkraut','gurke','salat','kohl','kohlrabi','rotebete','mangold','radieschen','sellerie','kartoffel','zucchini','kuerbis','spinat'], schlecht: ['erbse','zwiebel','knoblauch','lauch','fenchel','paprika'] },
@@ -786,7 +790,7 @@
                   gut: ['bohne'], schlecht: [] },
       erdbeere: { name: 'Erdbeere', familie: 'Rosengewächse', zehrer: 'mittel', schnecken: true,
                   gut: ['knoblauch','zwiebel','lauch','salat','spinat','feldsalat'], schlecht: ['kohl','kohlrabi'] },
-      ringelblume:{ name: 'Ringelblume', familie: 'Korbblütler', zehrer: 'schwach', schnecken: true,
+      ringelblume:{ name: 'Ringelblume', familie: 'Korbblütler', zehrer: 'schwach', schnecken: false,
                   gut: ['tomate','kartoffel','zucchini','kuerbis'], schlecht: [] },
       tagetes:  { name: 'Tagetes / Studentenblume', familie: 'Korbblütler', zehrer: 'schwach', schnecken: true,
                   gut: ['tomate'], schlecht: [] },
@@ -1113,6 +1117,54 @@
       const ref = abstandRef(s);
       if (s.abstandQuelle === 'ref' && ref) return ref.quelle;
       return '≈ Schätzung (keine Angabe der Gartenakademie oder des BZfE)';
+    }
+
+    // ---------- SAMEN SELBST ERNTEN ----------
+    // Quellen: ProSpecieRara „Grundlagen Samenbau“ (Einsteiger-Arten, Erntezeit, Anzahl Samenträger, Keimfähigkeit);
+    // anstiftung „Saatgut selber gewinnen“ (weitere einfache Arten; Warnung Kürbis/Zucchini);
+    // LGL Bayern / BfR zu Cucurbitacinen in Zucchini und Kürbis.
+    const SAMENBAU = {
+      tomate:   { stufe: 'einfach', monate: [9, 10], text: 'Selbstbefruchter. Samen aus voll reifen Früchten entnehmen, nass reinigen, gut trocknen. Ab ca. 6 Pflanzen; keimfähig ca. 5 (–10) Jahre.' },
+      erbse:    { stufe: 'einfach', monate: [8, 9], text: 'Selbstbefruchter. Hülsen an der Pflanze ausreifen und trocknen lassen. ProSpecieRara empfiehlt ca. 50 Pflanzen; keimfähig ca. 5 Jahre. Wintererbsen: Samenernte im Juli.' },
+      bohne:    { stufe: 'einfach', monate: [9, 10], text: 'Selbstbefruchter. Hülsen an der Pflanze trocknen lassen. Ab ca. 30 Pflanzen; keimfähig ca. 5 (–10) Jahre.' },
+      salat:    { stufe: 'einfach', monate: [9], text: 'Selbstbefruchter, meist keine Verkreuzung. Für Samen früh säen (gern schon im Februar) und einige Pflanzen schießen lassen. Ab ca. 10 Pflanzen; keimfähig ca. 2–3 Jahre.' },
+      feldsalat:{ stufe: 'einfach', monate: [6], text: 'Selbstbefruchter. Einige Pflanzen im Frühjahr blühen lassen. Ca. 2 m² Bestand; keimfähig ca. 5 Jahre.' },
+      basilikum:{ stufe: 'einfach', text: 'Gilt als einfach zu vermehren. Samen ernten, wenn die Blütenstände braun und trocken sind.' },
+      kapuzinerkresse: { stufe: 'einfach', text: 'Gilt als einfach zu vermehren. Die dicken Samen sammeln, wenn sie von selbst abfallen.' },
+      ringelblume: { stufe: 'einfach', text: 'Einfach – die trockenen Samen aus den verblühten Köpfen sammeln (macht ihr ja schon).' },
+      radieschen: { stufe: 'fortgeschritten', text: 'Fremdbefruchter (Insekten) – verkreuzt sich mit anderen Radieschen- und Rettichsorten in der Nähe. Für den Anfang eher nicht.' },
+      moehre: { stufe: 'zweijaehrig', text: 'Zweijährig – blüht und samt erst im zweiten Jahr, die Wurzeln müssen überwintern. Für Fortgeschrittene.' },
+      rotebete: { stufe: 'zweijaehrig', text: 'Zweijährig (Überwinterung nötig) und Fremdbefruchter – verkreuzt sich mit Mangold. Für Fortgeschrittene.' },
+      mangold: { stufe: 'zweijaehrig', text: 'Zweijährig und Fremdbefruchter – verkreuzt sich mit Rote Bete. Für Fortgeschrittene.' },
+      lauch: { stufe: 'zweijaehrig', text: 'Zweijährig – samt erst im zweiten Jahr. Für Fortgeschrittene.' },
+      zwiebel: { stufe: 'zweijaehrig', text: 'Zweijährig – samt erst im zweiten Jahr. Für Fortgeschrittene. (Etagen- und Winterheckenzwiebel vermehrt man einfacher über Brutzwiebeln bzw. Teilung.)' },
+      kohl: { stufe: 'zweijaehrig', text: 'Zweijährig und Fremdbefruchter – Kohlarten verkreuzen sich untereinander. Für Fortgeschrittene.' },
+      kohlrabi: { stufe: 'zweijaehrig', text: 'Zweijährig und Fremdbefruchter – verkreuzt sich mit anderen Kohlarten. Für Fortgeschrittene.' },
+      kuerbis: { stufe: 'nein', text: 'Saatgut immer kaufen: Kürbisgewächse können sich mit Zierkürbissen (auch aus Nachbargärten) kreuzen. Aus solchen Samen wachsen Früchte mit giftigen Bitterstoffen (Cucurbitacine).' },
+      zucchini: { stufe: 'nein', text: 'Saatgut immer kaufen: Zucchini können sich mit Zierkürbissen (auch aus Nachbargärten) kreuzen. Aus solchen Samen wachsen Früchte mit giftigen Bitterstoffen (Cucurbitacine).' },
+      gurke: { stufe: 'nein', text: 'Saatgut kaufen (eure Entscheidung – sicherer). Bittere Gurken nicht essen.' }
+    };
+    const SAMEN_STUFEN = {
+      einfach: { label: 'Einsteiger', farbe: 'bg-emerald-50 border-emerald-300 text-emerald-900' },
+      fortgeschritten: { label: 'Fortgeschritten', farbe: 'bg-sky-50 border-sky-300 text-sky-900' },
+      zweijaehrig: { label: 'Fortgeschritten (zweijährig)', farbe: 'bg-sky-50 border-sky-300 text-sky-900' },
+      nein: { label: 'Nicht selbst vermehren', farbe: 'bg-red-50 border-red-300 text-red-900' }
+    };
+    function samenbau(s) {
+      if (!s || kauft(s)) return null;
+      const n = String(s.name || '').toLowerCase();
+      if (/rauke|rucola/.test(n)) return { stufe: 'einfach', text: 'Gilt als einfach zu vermehren. Schoten ernten, wenn sie gelb und trocken werden.' };
+      if (/schnittlauch/.test(n)) return { stufe: 'einfach', text: 'Gilt als einfach zu vermehren. Samen sammeln, wenn die Blütenköpfe trocken sind und die schwarzen Samen sichtbar werden.' };
+      if (s.art === 'erbse' && /winter/.test(n)) return Object.assign({}, SAMENBAU.erbse, { monate: [7] });
+      return SAMENBAU[s.art] || null;
+    }
+    function setSamen(id, an) {
+      const s = state.sorten.find(x => x.id === id);
+      if (!s) return;
+      s.samenErnten = !!an;
+      saveState();
+      renderSaatgut();
+      showToast(an ? `🌾 ${s.name}: Erinnerung zur Samenernte eingeschaltet` : `${s.name}: keine Samenernte`, 2500);
     }
 
     // Selbst anziehen oder Pflänzchen / Steckzwiebeln kaufen?
@@ -1591,9 +1643,16 @@
         });
         state.datenVersion = 17;
       }
+      if (state.datenVersion < 18) {
+        // Schneckenzeichen nur noch bei besonders gefährdeten Sorten (mit Ilka abgestimmt)
+        state.sorten.forEach(s => {
+          if (['mangold', 'kohl', 'kohlrabi', 'asiasalat', 'dill', 'erbse', 'ringelblume'].includes(s.art) || /marienglocken/i.test(s.name || '')) s.schnecken = false;
+        });
+        state.datenVersion = 18;
+      }
       if (!state.anbauplan) state.anbauplan = { eintraege: [] };
       state.beete.forEach(b => { if (!b.typ) b.typ = beetTyp(b); });
-      state.datenVersion = Math.max(state.datenVersion || 0, 17);
+      state.datenVersion = Math.max(state.datenVersion || 0, 18);
       delete state.historie; delete state.saison; // Fruchtfolge wurde entfernt
       if (state.sorten.length && !state.sorten.some(s => s.id === state.selectedSorteId)) state.selectedSorteId = state.sorten[0].id;
       Object.keys(state.placements).forEach(bid => {
@@ -1886,7 +1945,8 @@
         const inhalt = zeile('👩‍🌾 Voranzucht', vor, 'bg-blue-50 border-blue-200 text-blue-900')
           + zeile('👩‍🌾 Säen / Auspflanzen', saen, 'bg-emerald-50 border-emerald-200 text-emerald-900')
           + zeile('🌱 Pflänzchen kaufen & pflanzen', kaufen, 'bg-amber-50 border-amber-200 text-amber-900')
-          + zeile('🧺 Ernte / Blüte', ernte, 'bg-orange-50 border-orange-200 text-orange-900');
+          + zeile('🧺 Ernte / Blüte', ernte, 'bg-orange-50 border-orange-200 text-orange-900')
+          + zeile('🌾 Samen ernten', sorten.filter(s => s.samenErnten && (samenbau(s) || {}).monate && samenbau(s).monate.includes(m)), 'bg-yellow-50 border-yellow-300 text-yellow-900');
         html += `<div class="bg-white rounded-xl p-3 shadow-sm border ${i === 0 ? 'border-emerald-400 ring-1 ring-emerald-300' : 'border-gray-200'} space-y-2">
           <div class="font-bold text-sm text-[#1e4633]">${MONATE[m - 1]}${i === 0 ? ' <span class="text-[10px] font-semibold text-emerald-700">· jetzt</span>' : ''}</div>
           ${inhalt || '<div class="text-[11px] text-gray-500">Nichts zu tun – Zeit für Kompost, Planung und Saatgut-Sichtung.</div>'}
@@ -1946,6 +2006,9 @@
       // Schnecken: welche gefährdeten Kulturen sind diesen Monat jung im Beet?
       const schneckenZeit = m >= 3 && m <= 10;
       const gefaehrdet = anbauSorten().filter(s => s.schnecken && ((s.direkt || []).includes(m) || (s.vor || []).includes(m) || (s.direkt || []).includes(m - 1)));
+      const samen = anbauSorten().filter(s => s.samenErnten && (samenbau(s) || {}).monate && samenbau(s).monate.includes(m));
+      document.getElementById('heute-samen-karte').classList.toggle('hidden', !samen.length);
+      document.getElementById('heute-samen').innerHTML = samen.map(s => `<button onclick="openSorte('${s.id}')" class="w-full text-left p-2 rounded-lg bg-yellow-50 border border-yellow-200"><strong>${esc(s.name)}</strong><span class="block text-[11px] text-gray-600">${esc(samenbau(s).text)}</span></button>`).join('');
       const snEl = document.getElementById('heute-schnecken');
       if (!schneckenZeit) {
         snEl.innerHTML = '<div class="p-2 rounded-lg bg-stone-50 border border-stone-200 text-stone-700">Jetzt ist Ruhe. Tipp für den Winter: Laub- und Reisighaufen liegen lassen – dort überwintern Igel, Kröten und Laufkäfer, die im Frühjahr Schnecken fressen.</div>';
@@ -3077,6 +3140,17 @@
             ${seedRow('Wuchshöhe', s.hoehe, richtwertInfo(s, 'hoehe'))}
             ${kauft(s) ? '' : seedRow('Inhalt', s.menge) + seedRow('Kaufjahr', s.jahr)}
             ${kauft(s) ? '' : seedRow('Verwendbar bis', s.haltbar, parseInt(s.jahr, 10) && KEIMJAHRE[s.art] ? { v: String(parseInt(s.jahr, 10) + KEIMJAHRE[s.art]), q: 'art' } : null)}
+            ${(() => {
+              const sb = samenbau(s);
+              if (!sb) return '';
+              const st = SAMEN_STUFEN[sb.stufe];
+              const darf = sb.stufe !== 'nein';
+              return `<div class="mt-1.5 p-2 rounded-lg border text-[11px] ${st.farbe}">
+                <div class="font-bold">🌾 Samen selbst ernten: ${st.label}${sb.monate ? ' · Samenernte ' + fmtMonths(sb.monate) : ''}</div>
+                <div>${esc(sb.text)}</div>
+                ${darf ? `<label class="flex items-center gap-1.5 mt-1 font-semibold cursor-pointer"><input type="checkbox" ${s.samenErnten ? 'checked' : ''} onchange="setSamen('${s.id}', this.checked)" class="w-4 h-4" /> Dieses Jahr Samen ernten${sb.monate ? ' (Erinnerung in „Heute“ und im Kalender)' : ''}</label>` : ''}
+              </div>`;
+            })()}
             ${seedRow('Shop / Quelle', s.shop)}
           </div>
           ${(() => {
