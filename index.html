@@ -105,7 +105,8 @@
         <div id="header-menu" class="hidden absolute right-0 top-11 w-48 bg-white text-gray-800 rounded-xl shadow-xl border border-gray-200 py-1.5 z-50 text-xs">
           <button onclick="openSeedModal(); toggleHeaderMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 font-semibold text-[#1e4633]">＋ Neues Saatgut</button>
           <button onclick="exportKalender(); toggleHeaderMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-violet-50 font-semibold text-violet-800">📅 Säe-Termine → Kalender</button>
-          <button onclick="exportData(); toggleHeaderMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-gray-100 font-medium">↓ Export (JSON)</button>
+          <button onclick="exportData(); toggleHeaderMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-gray-100 font-medium">💾 Sicherung speichern (Export)</button>
+          <button onclick="vorlageUebernehmen(); toggleHeaderMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-gray-100 font-medium">📋 Sorten aus Vorlage übernehmen</button>
           <label class="block w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 font-semibold text-[#1e4633] cursor-pointer">
             ＋ Sorte(n) aus Datei hinzufügen
             <input type="file" accept=".json,application/json" onchange="importSorten(event); toggleHeaderMenu();" class="hidden" />
@@ -127,8 +128,8 @@
       </div>
     </div>
 
-    <!-- Kompakte 1-Zeilen-Wetterleiste (88171 Weiler-Simmerberg) -->
-    <div class="bg-[#163627] border-t border-emerald-800/60">
+    <!-- Kompakte 1-Zeilen-Wetterleiste (88171 Weiler-Simmerberg) – nur auf „Heute“ -->
+    <div id="wetterleiste" class="bg-[#163627] border-t border-emerald-800/60">
       <div class="max-w-7xl mx-auto px-3 sm:px-4 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] whitespace-nowrap">
         <span class="font-semibold text-emerald-200">🌦️ Wetter:</span>
         <a href="https://kachelmannwetter.com/de/wetter/3205641-weiler-simmerberg" target="_blank" rel="noopener"
@@ -145,18 +146,15 @@
 
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-5 flex-1 space-y-3 sm:space-y-4">
 
-    <!-- Horizontale Wisch-Navigation -->
-    <nav class="flex items-center gap-1.5 bg-white p-1.5 rounded-xl shadow-sm border border-gray-200 overflow-x-auto no-scrollbar whitespace-nowrap">
-      <button onclick="switchTab('heute')" id="tab-heute" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#1e4633] text-white">Heute</button>
-      <button onclick="switchTab('anbauplan')" id="tab-anbauplan" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100">Anbauplan</button>
-      <button onclick="switchTab('planer')" id="tab-planer" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100">Planer</button>
-      <button onclick="switchTab('gantt')" id="tab-gantt" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100">Jahresplan</button>
-      <button onclick="switchTab('ernte')" id="tab-ernte" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100">Ernte</button>
-      <button onclick="switchTab('duengung')" id="tab-duengung" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100">Düngung</button>
-      <button onclick="switchTab('saatgut')" id="tab-saatgut" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100">Saatgut</button>
-      <button onclick="switchTab('tagebuch')" id="tab-tagebuch" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100">Tagebuch</button>
-      <button onclick="switchTab('beete')" id="tab-beete" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100">Beete</button>
+    <!-- Hauptnavigation: 5 Reiter -->
+    <nav class="flex items-center gap-1 bg-white p-1.5 rounded-xl shadow-sm border border-gray-200">
+      <button onclick="switchTab('heute')" id="haupt-heute" class="haupt-btn flex-1 px-2 py-2 rounded-lg text-xs font-semibold">Heute</button>
+      <button onclick="oeffneGruppe('saatgut')" id="haupt-saatgut" class="haupt-btn flex-1 px-2 py-2 rounded-lg text-xs font-semibold">Saatgut</button>
+      <button onclick="oeffneGruppe('beetegrp')" id="haupt-beetegrp" class="haupt-btn flex-1 px-2 py-2 rounded-lg text-xs font-semibold">Beete</button>
+      <button onclick="oeffneGruppe('kalender')" id="haupt-kalender" class="haupt-btn flex-1 px-2 py-2 rounded-lg text-xs font-semibold">Kalender</button>
+      <button onclick="switchTab('tagebuch')" id="haupt-tagebuch" class="haupt-btn flex-1 px-2 py-2 rounded-lg text-xs font-semibold">Tagebuch</button>
     </nav>
+    <div id="subnav" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
 
     <!-- TAB 1: HEUTE -->
     <section id="view-heute" class="space-y-3 sm:space-y-4">
@@ -167,6 +165,8 @@
         </div>
       </div>
 
+      <div id="heute-einstieg"></div>
+      <div id="heute-sicherung"></div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 space-y-2.5">
           <h3 class="font-bold text-sm text-[#1e4633]">✅ Monatsaufgaben</h3>
@@ -209,6 +209,8 @@
 
     <!-- TAB 2: BEET-PLANER (EXAKTES RECHTECK-RASTER) -->
     <section id="view-planer" class="hidden space-y-3">
+      <div id="planer-leer" class="hidden bg-white rounded-xl p-5 border border-gray-200 text-xs text-gray-600"></div>
+      <div id="planer-inhalt" class="space-y-3">
       <!-- Kopfleiste: Beet-Auswahl & Rastergröße -->
       <div class="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
@@ -296,9 +298,23 @@
           </div>
         </div>
       </div>
+      </div>
     </section>
 
     <!-- TAB 3: GANTT -->
+    <section id="view-monate" class="hidden space-y-3">
+      <div class="bg-white rounded-xl p-3 shadow-sm border border-gray-200 text-[11px] text-gray-600">
+        Was steht wann an – ab diesem Monat, für alle angehakten Sorten. Tippe auf eine Sorte, um ihr Tütchen zu öffnen.
+        <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">
+          <span><span class="inline-block w-2.5 h-2.5 rounded-sm bg-blue-500 align-middle"></span> 👩‍🌾 Voranzucht</span>
+          <span><span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500 align-middle"></span> 👩‍🌾 Säen / Auspflanzen</span>
+          <span><span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400 align-middle"></span> 🌱 Pflänzchen kaufen</span>
+          <span><span class="inline-block w-2.5 h-2.5 rounded-sm bg-orange-500 align-middle"></span> Ernte / Blüte</span>
+        </div>
+      </div>
+      <div id="monate-inhalt" class="space-y-3"></div>
+    </section>
+
     <section id="view-gantt" class="hidden space-y-3">
       <div class="bg-white rounded-xl p-3 shadow-sm border border-gray-200 flex flex-wrap items-center gap-3 text-[11px]">
         <span class="font-bold text-[#1e4633]">Legende:</span>
@@ -375,6 +391,7 @@
         </div>
       </details>
 
+      <div id="platzcheck" class="max-w-3xl"></div>
       <div id="saatgut-grid" class="grid grid-cols-1 gap-1.5 max-w-3xl"></div>
     </section>
 
@@ -1678,6 +1695,11 @@
       }
       state = loaded || defaultState();
       normalizeState();
+      if (!loaded) {
+        // Neue Nutzerin: leer starten, Einstieg zeigen; Ilkas Sortenliste gibt es als Vorlage
+        VORLAGE = JSON.parse(JSON.stringify(state.sorten)).map(s => Object.assign(s, { anbau: false }));
+        Object.assign(state, { sorten: [], beete: [], placements: {}, saaten: [], anbauplan: { eintraege: [] }, selectedBeetId: null, selectedSorteId: null, einstieg: true });
+      }
       saveState();
       // Browser bitten, die Daten nicht automatisch aufzuräumen
       try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
@@ -1761,14 +1783,34 @@
 
     function updateStats() { /* Kennzahlen-Leiste entfernt */ }
 
+    // Hauptreiter mit Unterreitern
+    const GRUPPEN = {
+      heute: [['heute', 'Heute']],
+      saatgut: [['saatgut', 'Saatgut']],
+      beetegrp: [['anbauplan', 'Anbauplan'], ['planer', 'Platzierung'], ['duengung', 'Düngung'], ['beete', 'Maße & Art']],
+      kalender: [['monate', 'Monate'], ['gantt', 'Jahresplan'], ['ernte', 'Ernte']],
+      tagebuch: [['tagebuch', 'Tagebuch']]
+    };
+    const letzterUnterreiter = {};
+    function gruppeVon(name) { return Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(([n]) => n === name)) || 'heute'; }
+    function oeffneGruppe(g) { switchTab(letzterUnterreiter[g] || GRUPPEN[g][0][0]); }
     function switchTab(name) {
-      ['heute','anbauplan','planer','gantt','ernte','duengung','saatgut','tagebuch','beete'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
-        const btn = document.getElementById('tab-' + t);
-        btn.className = t === name
-          ? 'tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#1e4633] text-white'
-          : 'tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100';
+      const gruppe = gruppeVon(name);
+      letzterUnterreiter[gruppe] = name;
+      ['heute','anbauplan','planer','gantt','ernte','duengung','saatgut','tagebuch','beete','monate'].forEach(t => {
+        const v = document.getElementById('view-' + t);
+        if (v) v.classList.toggle('hidden', t !== name);
       });
+      Object.keys(GRUPPEN).forEach(g => {
+        const b = document.getElementById('haupt-' + g);
+        if (b) b.className = 'haupt-btn flex-1 px-2 py-2 rounded-lg text-xs font-semibold ' + (g === gruppe ? 'bg-[#1e4633] text-white' : 'text-gray-700 hover:bg-gray-100');
+      });
+      const sub = document.getElementById('subnav'), liste = GRUPPEN[gruppe];
+      sub.classList.toggle('hidden', liste.length < 2);
+      sub.innerHTML = liste.length < 2 ? '' : liste.map(([n, label]) => `<button onclick="switchTab('${n}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border ${n === name ? 'bg-emerald-50 border-emerald-400 text-[#1e4633]' : 'bg-white border-gray-200 text-gray-600'}">${label}</button>`).join('');
+      document.getElementById('wetterleiste').classList.toggle('hidden', name !== 'heute');
+      window.scrollTo({ top: 0 });
+      if (name === 'monate') renderMonate();
       if (name === 'heute') renderHeute();
       if (name === 'planer') renderPlaner();
       if (name === 'anbauplan') renderAnbauplan();
@@ -1778,6 +1820,79 @@
       if (name === 'ernte') renderErnte();
       if (name === 'tagebuch') renderTagebuch();
       if (name === 'beete') renderBeete();
+    }
+
+    // ---------- SICHERUNG & EINSTIEG ----------
+    function renderSicherung() {
+      const el = document.getElementById('heute-sicherung');
+      const l = state.letzteSicherung, tage = l ? tageSeit(l) : null;
+      const noetig = (state.sorten || []).length && (tage === null || tage >= 30);
+      el.innerHTML = noetig ? `<div class="bg-amber-50 border border-amber-300 rounded-xl p-3 flex items-center gap-3">
+        <div class="flex-1 text-xs text-amber-900"><strong>💾 Zeit für eine Sicherung.</strong> ${l ? `Letzte vor ${tage} Tagen.` : 'Noch keine gemacht.'} Deine Daten liegen nur auf diesem Gerät – eine Sicherung schützt vor Verlust (Handywechsel, Browser zurückgesetzt).</div>
+        <button onclick="exportData()" class="shrink-0 px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold">Sichern</button>
+      </div>` : '';
+    }
+    let VORLAGE = null;
+    function vorlageSorten() {
+      // Sortenliste aus Ilkas Garten (Bingenheimer, eigene Samen …) – für neue Nutzer zum Übernehmen
+      if (VORLAGE) return VORLAGE;
+      const echt = state;
+      try { state = defaultState(); state.datenVersion = 0; normalizeState(); VORLAGE = JSON.parse(JSON.stringify(state.sorten)); }
+      finally { state = echt; }
+      VORLAGE.forEach(s => { s.anbau = false; delete s.foto; delete s.foto2; });
+      return VORLAGE;
+    }
+    function vorlageUebernehmen() {
+      const da = new Set(state.sorten.map(s => s.id)), namen = new Set(state.sorten.map(s => String(s.name).toLowerCase()));
+      const neu = vorlageSorten().filter(s => !da.has(s.id) && !namen.has(String(s.name).toLowerCase())).map(s => JSON.parse(JSON.stringify(s)));
+      if (!neu.length) { showToast('Alle Vorlage-Sorten sind schon da.'); return; }
+      if (!confirm(`${neu.length} Sorten aus der Vorlage übernehmen?\n\nSie sind zunächst nicht angehakt – du hakst an, was du dieses Jahr anbauen willst.`)) return;
+      state.sorten.push(...neu);
+      saveState();
+      oeffneGruppe('saatgut');
+      showToast(`✓ ${neu.length} Sorten übernommen – jetzt anhaken, was du anbaust`, 4000);
+    }
+    function renderEinstieg() {
+      const el = document.getElementById('heute-einstieg');
+      if (!state.einstieg) { el.innerHTML = ''; return; }
+      const b = state.beete.length, s = state.sorten.length, an = anbauSorten().length;
+      const schritt = (ok, nr, titel, text, knopf) => `<div class="flex gap-2.5 items-start p-2.5 rounded-lg ${ok ? 'bg-emerald-50 border border-emerald-200' : 'bg-white border border-gray-200'}">
+        <div class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${ok ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-700'}">${ok ? '✓' : nr}</div>
+        <div class="flex-1 text-xs"><div class="font-bold text-gray-900">${titel}</div><div class="text-gray-600">${text}</div>${knopf ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${knopf}</div>` : ''}</div></div>`;
+      const btn = (txt, fn, dunkel) => `<button onclick="${fn}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${dunkel ? 'bg-[#1e4633] text-white' : 'bg-white border border-gray-300 text-[#1e4633]'}">${txt}</button>`;
+      el.innerHTML = `<div class="bg-white rounded-xl p-3 shadow-sm border-2 border-emerald-300 space-y-2">
+        <div class="font-bold text-sm text-[#1e4633]">👋 Willkommen! In drei Schritten zu deinem Gartenplan</div>
+        ${schritt(b > 0, 1, 'Beete anlegen', b ? `${b} Beet(e) angelegt – Maße und Art (Gewächshaus, Hochbeet, Freiland) prüfen.` : 'Lege deine Beete mit Maßen an – daraus rechnet die App, was wohin passt.', btn(b ? 'Beete ansehen' : 'Beet anlegen', "switchTab('beete')", !b))}
+        ${schritt(s > 0, 2, 'Saatgut eintragen', s ? `${s} Sorten im Saatgut.` : 'Trage dein Saatgut ein – oder übernimm eine fertige Sortenliste aus einem Allgäuer Biogarten (Bingenheimer u. a.) und wähle daraus aus.', s ? '' : btn('Vorlage übernehmen', 'vorlageUebernehmen()', true) + btn('Eigene Sorte anlegen', 'openSeedModal()'))}
+        ${schritt(an > 0, 3, 'Anhaken, was du dieses Jahr anbaust', an ? `${an} Sorten angehakt. Der Platz-Check im Saatgut zeigt, ob alles in deine Beete passt.` : 'Im Saatgut die Sorten anhaken, die du dieses Jahr anbauen willst.', btn('Zum Saatgut', "oeffneGruppe('saatgut')"))}
+        <div class="flex justify-end">${btn(b && s ? 'Fertig – ausblenden' : 'Später', 'einstiegFertig()')}</div>
+      </div>`;
+    }
+    function einstiegFertig() { state.einstieg = false; saveState(); renderEinstieg(); }
+
+    // ---------- KALENDER: MONATSLISTE ----------
+    function renderMonate() {
+      const jetzt = new Date().getMonth() + 1;
+      const chip = (s, farbe) => `<button onclick="openSorte('${s.id}')" class="px-2 py-1 rounded-md border text-[11px] font-semibold ${farbe}">${esc(anzeigeName(s))}</button>`;
+      const zeile = (titel, liste, farbe) => liste.length ? `<div class="space-y-1"><div class="text-[11px] font-bold text-gray-600">${titel}</div><div class="flex flex-wrap gap-1">${liste.map(s => chip(s, farbe)).join('')}</div></div>` : '';
+      const sorten = anbauSorten().slice().sort((a, b) => sortSchluessel(a).localeCompare(sortSchluessel(b), 'de'));
+      let html = '';
+      for (let i = 0; i < 12; i++) {
+        const m = (jetzt - 1 + i) % 12 + 1;
+        const vor = sorten.filter(s => vorMonate(s).includes(m));
+        const saen = sorten.filter(s => !kauft(s) && (s.direkt || []).includes(m));
+        const kaufen = sorten.filter(s => kauft(s) && pflanzMonate(s).includes(m));
+        const ernte = sorten.filter(s => (s.ernte || []).includes(m));
+        const inhalt = zeile('👩‍🌾 Voranzucht', vor, 'bg-blue-50 border-blue-200 text-blue-900')
+          + zeile('👩‍🌾 Säen / Auspflanzen', saen, 'bg-emerald-50 border-emerald-200 text-emerald-900')
+          + zeile('🌱 Pflänzchen kaufen & pflanzen', kaufen, 'bg-amber-50 border-amber-200 text-amber-900')
+          + zeile('🧺 Ernte / Blüte', ernte, 'bg-orange-50 border-orange-200 text-orange-900');
+        html += `<div class="bg-white rounded-xl p-3 shadow-sm border ${i === 0 ? 'border-emerald-400 ring-1 ring-emerald-300' : 'border-gray-200'} space-y-2">
+          <div class="font-bold text-sm text-[#1e4633]">${MONATE[m - 1]}${i === 0 ? ' <span class="text-[10px] font-semibold text-emerald-700">· jetzt</span>' : ''}</div>
+          ${inhalt || '<div class="text-[11px] text-gray-500">Nichts zu tun – Zeit für Kompost, Planung und Saatgut-Sichtung.</div>'}
+        </div>`;
+      }
+      document.getElementById('monate-inhalt').innerHTML = html;
     }
 
     // ---------- TAB 1: HEUTE ----------
@@ -1793,6 +1908,8 @@
       </div>`;
     }
     function renderHeute() {
+      renderEinstieg();
+      renderSicherung();
       const now = new Date();
       const m = now.getMonth() + 1;
       document.getElementById('heute-datum').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -1818,7 +1935,8 @@
         ? aufgaben.map(a => a.html).join('')
         : '<div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-900">Keine Einmal-Aussaaten diesen Monat. Salat & Co. findest du unten bei den Folgesaaten.</div>';
 
-      const tipps = anbauSorten().filter(s => (s.kat === 'Blattgemüse' || s.kat === 'Wurzelgemüse') && ((s.direkt || []).includes(m) || (s.ernte || []).includes(m))).slice(0, 4);
+      const naechsterM = m === 12 ? 1 : m + 1;
+      const tipps = anbauSorten().filter(s => (s.kat === 'Blattgemüse' || s.kat === 'Wurzelgemüse') && !satzIntervall(s) && (tunMonate(s).includes(m) || tunMonate(s).includes(naechsterM))).slice(0, 4);
       document.getElementById('heute-tipps').innerHTML = tipps.length
         ? tipps.map(s => `<button onclick="openSorte('${s.id}')" class="w-full text-left p-2 rounded-lg bg-stone-50 border border-stone-200 hover:bg-emerald-50 hover:border-emerald-300 flex justify-between items-center gap-2">
             <span><strong>${esc(s.name)}</strong> ${snail(s)}<span class="block text-[11px] text-gray-500">${s.reihe}×${s.pflanz} cm${fmtMonths(s.direkt) ? ' · Saat ' + fmtMonths(s.direkt) : ''}${fmtMonths(s.ernte) ? ' · Ernte ' + fmtMonths(s.ernte) : ''}</span></span>
@@ -2041,6 +2159,14 @@
     }
 
     function renderPlaner() {
+      const leer = !state.beete.length || !state.sorten.length;
+      document.getElementById('planer-leer').classList.toggle('hidden', !leer);
+      document.getElementById('planer-inhalt').classList.toggle('hidden', leer);
+      if (leer) {
+        document.getElementById('planer-leer').innerHTML = `Hier platzierst du deine Pflanzen genau im Beet. Dafür brauchst du zuerst ${!state.beete.length ? '<button onclick="switchTab(\'beete\')" class="font-semibold text-[#1e4633] underline">ein Beet</button>' : ''}${!state.beete.length && !state.sorten.length ? ' und ' : ''}${!state.sorten.length ? '<button onclick="oeffneGruppe(\'saatgut\')" class="font-semibold text-[#1e4633] underline">Saatgut</button>' : ''}.`;
+        return;
+      }
+      if (!state.sorten.some(s => s.id === state.selectedSorteId)) state.selectedSorteId = state.sorten[0].id;
       const beetSel = document.getElementById('planer-beet-select');
       beetSel.innerHTML = state.beete.map(b => `<option value="${b.id}">${esc(b.name)} (${b.laengeCm}×${b.breiteCm} cm)</option>`).join('');
       if (!state.beete.some(b => b.id === state.selectedBeetId)) state.selectedBeetId = state.beete[0].id;
@@ -2694,7 +2820,34 @@
       showToast(`"${emp.name}" vorgemerkt!`);
     }
 
+    // Platz-Check: Fläche, die die angehakten Sorten brauchen, gegen die Beetfläche
+    function platzBedarf() {
+      const bedarf = Array(13).fill(0);
+      anbauSorten().filter(s => !begleit(s) && !/kompost/i.test(s.ort || '')).forEach(s => {
+        belegBloecke(s).forEach(block => { const f = flaecheFuer(s, block); block.forEach(m => { bedarf[m] += f; }); });
+      });
+      let spitze = 1;
+      for (let m = 1; m <= 12; m++) if (bedarf[m] > bedarf[spitze]) spitze = m;
+      const vorhanden = state.beete.reduce((a, b) => a + beetFlaeche(b), 0) * NUTZBAR;
+      return { spitze, brauche: bedarf[spitze], vorhanden };
+    }
+    function renderPlatzcheck() {
+      const el = document.getElementById('platzcheck');
+      if (!anbauSorten().length) { el.innerHTML = ''; return; }
+      const { spitze, brauche, vorhanden } = platzBedarf();
+      const z = x => x.toLocaleString('de-DE', { maximumFractionDigits: 0 });
+      const quote = vorhanden ? brauche / vorhanden : 9;
+      const ok = quote <= 1;
+      const balken = Math.min(100, Math.round(quote * 100));
+      el.innerHTML = `<div class="rounded-xl p-3 border ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'} space-y-1.5">
+        <div class="text-xs font-bold ${ok ? 'text-[#1e4633]' : 'text-red-800'}">📏 Platz-Check: ${ok ? 'passt' : 'zu viel für deine Beete'}</div>
+        <div class="text-[11px] ${ok ? 'text-emerald-900' : 'text-red-900'}">Im ${MONATE[spitze - 1]} brauchen deine angehakten Sorten ca. <strong>${z(brauche)} m²</strong> – deine Beete haben ca. <strong>${z(vorhanden)} m²</strong> nutzbar.${ok ? '' : ' Weniger anhaken, die Menge pro Satz verkleinern oder ein Beet dazunehmen.'}</div>
+        <div class="h-2 rounded bg-white border border-gray-200 overflow-hidden"><div class="h-full ${ok ? 'bg-emerald-500' : 'bg-red-500'}" style="width:${balken}%"></div></div>
+        <div class="text-[10px] text-gray-500">Schätzung aus Pflanzabständen und Mengen für ${personen()} Personen. Begleitblumen und der Komposthaufen zählen nicht mit. Genauer im Reiter Beete → Anbauplan.</div>
+      </div>`;
+    }
     function renderSaatgut() {
+      renderPlatzcheck();
       const empEl = document.getElementById('empfehlungen-liste');
       empEl.innerHTML = EMPFEHLUNGEN.map(e => {
         const drin = state.sorten.some(s => s.name.toLowerCase() === e.name.toLowerCase());
@@ -3323,7 +3476,10 @@
       a.download = `garten_backup_${todayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Backup exportiert!');
+      state.letzteSicherung = todayISO();
+      saveState();
+      if (document.getElementById('heute-sicherung')) renderSicherung();
+      showToast('Sicherung gespeichert – die Datei liegt in deinen Downloads.', 3500);
     }
     function importData(e) {
       const file = e.target.files[0];
@@ -3395,7 +3551,7 @@
     window.onload = async function () {
       await loadState();
       updateStats();
-      renderHeute();
+      switchTab('heute');
     };
   </script>
 </body>
